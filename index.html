@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1e33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Echo Pro v35.7.6">
+<title>Echo Report Professional v35.7.6 NO-CACHE FINAL</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+<div class="top"><h1>🫀 Echo Report Professional v35.7.6 NO-CACHE FINAL</h1><p>Auto-input dari teks/report/gambar, auto-interpretasi, edit manual kesimpulan, dan generate .docx dari template Word asli.</p></div>
+<div class="wrap">
+<div class="hint"><b>v35.7.6 FINAL:</b> jenis kelamin lengkap, katup aorta terstruktur, fungsi diastolik, sorting katup, kesimpulan final editable, auto-refresh, lock kesimpulan manual, import report text, dan OCR multiple images.</div>
+
+<div class="card">
+<div class="grid2">
+<div><label>Rumah Sakit</label>
+<select id="rumah_sakit" onchange="syncTemplateSelection()">
+<option value="yarsi">RSI Ibnu Sina YARSI Payakumbuh</option>
+<option value="adnaan">RSUD dr. Adnaan WD Payakumbuh</option>
+</select></div>
+<div><label>Template</label>
+<select id="template_file" onchange="syncTemplateSelection()">
+<option value="template_yarsi_echo_dewasa.docx" data-rs="yarsi">Echo Dewasa - YARSI</option>
+<option value="template_adnaan_echo_dewasa.docx" data-rs="adnaan">Echo Dewasa - RSUD Adnaan WD</option>
+</select></div>
+</div>
+<div class="small" id="templateInfo">Template aktif: Echo Dewasa - YARSI.</div>
+</div>
+
+<div class="card">
+<h3>Clinical Template</h3>
+<div class="grid2">
+<div><label>Pola Laporan</label>
+<select id="clinical_type" onchange="applyClinicalType(true)">
+<option value="auto">Auto dari parameter</option>
+<option value="manual">Manual - isi parameter sendiri</option>
+<option value="normal">Normal</option>
+<option value="chf">CHF / Heart Failure</option>
+<option value="valve">Kelainan Katup</option>
+<option value="pericard">Perikarditis</option>
+</select></div>
+<div><label>Aksi</label>
+<div class="grid2">
+<button class="btn btn3" onclick="applyFullPreset()">Isi Template Otomatis</button>
+<button class="btn btn2" onclick="applyClinicalType(true)">Apply Kesimpulan Saja</button>
+</div></div>
+</div>
+<div class="small"><b>Manual:</b> kesimpulan final tidak akan diganti otomatis. <b>Auto:</b> kesimpulan mengikuti angka. Normal/CHF/Valve/Perikarditis mengikuti pola laporan contoh Anda.</div>
+</div>
+
+<div class="card">
+<h3>Import Data</h3>
+<label>Mode Import</label>
+<select id="importMode" onchange="toggleImportMode()">
+<option value="none">Tidak pakai import</option>
+<option value="text">Import dari teks/report mesin echo</option>
+<option value="image">Import dari gambar via OCR</option>
+</select>
+
+<div id="importTextBox" class="hidden">
+<label>Paste teks report mesin echo</label>
+<textarea id="reportText" placeholder="Paste report dari mesin echo di sini..."></textarea>
+<button class="btn btn3" onclick="parseReportText()">Ambil angka dari teks</button>
+</div>
+
+<div id="importImageBox" class="hidden">
+<label>Upload gambar/report echo (bisa multiple)</label>
+<input id="ocrImages" type="file" accept="image/*" multiple>
+<div class="small">OCR gambar butuh internet saat pertama kali dipakai karena engine OCR dimuat online. Pilih beberapa gambar sekaligus bila data tersebar di beberapa halaman/capture.</div>
+<button class="btn btn3" onclick="ocrMultipleImages()">OCR multiple images → ambil angka</button>
+</div>
+<div id="importStatus" class="result">Import bersifat bantu. Semua angka tetap harus direview/edit manual sebelum generate.</div>
+</div>
+
+<div class="card"><h3>Data Pasien</h3>
+<div class="grid3">
+<div><label>Nama</label><input id="nama" placeholder="Budi Santoso"></div>
+<div><label>Umur</label><input id="umur" placeholder="68"></div>
+<div><label>Jenis Kelamin</label><select id="jenis_kelamin"><option>Laki-laki</option><option>Perempuan</option></select></div>
+</div>
+<div class="grid3">
+<div><label>No. RM</label><input id="no_rm" placeholder="00234567"></div>
+<div><label>Tanggal Pemeriksaan</label><input id="tgl_periksa" type="date"></div>
+<div><label>Diagnosis</label><input id="diagnosis" placeholder="CHF, HHD"></div>
+</div>
+</div>
+
+<div class="card"><h3>Parameter Echo</h3>
+<div class="grid4">
+<div><label>Aorta (mm)</label><input id="aorta" placeholder="2.2"></div>
+<div><label>LA (mm)</label><input id="la" placeholder="4.5"></div>
+<div><label>LV EDD (mm)</label><input id="lv_edd" placeholder="5.6"></div>
+<div><label>LV ESD (mm)</label><input id="lv_esd" placeholder="4.2"></div>
+<div><label>EF (%)</label><input id="ef" type="number" placeholder="38"></div>
+<div><label>IVSD (mm)</label><input id="ivsd" placeholder="1.3"></div>
+<div><label>RWT</label><input id="rwt" type="number" step=".01" placeholder="0.46"></div>
+<div><label>IVSS (mm)</label><input id="ivss" placeholder="1.2"></div>
+<div><label>LVMI</label><input id="lvmi" type="number" placeholder="142"></div>
+<div><label>LVPW Diastolic (mm)</label><input id="lvpw" placeholder="1.2"></div>
+<div><label>eRAP</label><select id="erap"><option value="3">3</option><option value="8" selected>8</option><option value="15">15</option></select></div>
+<div><label>TAPSE (mm)</label><input id="tapse" type="number" step=".1" placeholder="1.5"></div>
+</div>
+</div>
+
+<div class="card"><h3>Interpretasi: opsi cepat + manual</h3>
+<div class="grid2">
+<div>
+<label>Dimensi Ruang Jantung</label>
+<select id="dimensiPreset" onchange="applyPreset('dimensiPreset','dimensi')">
+<option value="">Manual / kosong</option><option>dbn</option><option>LA dilatasi</option><option>RA, RV dilatasi</option><option>LV dilatasi</option><option>RA, RV, LA dilatasi</option>
+</select><input id="dimensi" placeholder="RA, RV dilatasi">
+</div>
+<div>
+<label>Segmentasi</label>
+<select id="segmentasiPreset" onchange="applyPreset('segmentasiPreset','segmentasi')">
+<option value="">Manual / kosong</option><option>Global normokinetik</option><option>Hipokinetik anterior, segmen lain normokinetik</option><option>Hipokinetik inferior, segmen lain normokinetik</option><option>Global hipokinetik</option>
+</select><input id="segmentasi" placeholder="Hipokinetik anterior dan inferior">
+</div>
+</div>
+
+<div class="grid2">
+<div><label>LVH</label>
+<select id="lvhMode"><option value="auto">Auto dari LVMI + RWT + gender</option><option value="(-)">(-)</option><option>LVH (+) konsentrik hipertrofi</option><option>LVH (+) konsentrik remodelling</option><option>LVH (+) eksentrik hipertrofi</option><option>LVH (+) eksentrik remodelling</option><option value="manual">Manual</option></select>
+<input id="lvhManual" placeholder="Isi manual bila pilih Manual"></div>
+<div><label>Kontraktilitas LV</label><input id="kontrak_lv" placeholder="Auto, bisa diedit setelah preview"></div>
+</div>
+<div class="grid2">
+<div><label>Kontraktilitas RV</label><input id="kontrak_rv" placeholder="Auto, bisa diedit setelah preview"></div>
+<div><label>Kontraktilitas RV - Kesimpulan</label><input id="kontraktilitas_rv" placeholder="Auto tanpa nilai TAPSE"></div>
+</div>
+</div>
+
+<div class="card"><h3>Katup & Doppler</h3>
+<h4>Katup Aorta Terstruktur</h4>
+<div class="grid4">
+<div><label>Jumlah kuspis</label><select id="aorta_kuspis" onchange="syncAorticValve()"><option value="3 kuspis">3 kuspis</option><option value="2 kuspis">2 kuspis / bikuspid</option></select></div>
+<div><label>Kalsifikasi</label><select id="aorta_calc" onchange="syncAorticValve()"><option value="(-)">(-)</option><option value="(+)">(+)</option></select></div>
+<div><label>AR</label><select id="ar_status" onchange="syncAorticValve()"><option value="none">Tidak ada AR</option><option value="yes">Ada AR</option></select></div>
+<div><label>AR PHT (ms)</label><input id="ar_pht" inputmode="decimal" placeholder="480" oninput="syncAorticValve()"></div>
+</div>
+<label>Katup Aorta (hasil / manual)</label><textarea id="katup_aorta" placeholder="3 kuspis, kalsifikasi (+)&#10;AR PHT 480 ms&#10;Ao Vmax 1.4 m/s"></textarea>
+
+<h4>Katup Mitral Terstruktur</h4>
+<div class="grid4">
+<div><label>Mekanisme</label><select id="mitral_mechanism" onchange="syncMitralValve()"><option value="">Kosong</option><option value="tethering">tethering</option><option value="flail">flail</option><option value="tenting">tenting</option><option value="prolaps">prolaps</option><option value="manual">manual</option></select></div>
+<div><label>Leaflet</label><select id="mitral_leaflet" onchange="syncMitralValve()"><option value="">Kosong</option><option value="AML">AML</option><option value="PML">PML</option><option value="AML-PML">AML-PML</option></select></div>
+<div><label>Manual mekanisme</label><input id="mitral_manual" placeholder="misal: restricted posterior leaflet" oninput="syncMitralValve()"></div>
+<div><label>MR VC (cm)</label><input id="mr_vc" inputmode="decimal" placeholder="0.3" oninput="syncMitralValve()"></div>
+</div>
+<div class="grid2">
+<div><label>MVA VTI (cm²)</label><input id="mva_vti" inputmode="decimal" placeholder="1.2" oninput="syncMitralValve()"></div>
+<div><label>MVA Planimetri (cm²)</label><input id="mva_plan" inputmode="decimal" placeholder="1.4" oninput="syncMitralValve()"></div>
+</div>
+<label>Katup Mitral (hasil / manual)</label><textarea id="katup_mitral" placeholder="tethering AML-PML&#10;MR VC 0.3 cm&#10;MVA rerata 1.30 cm²"></textarea>
+
+<h4>Katup Trikuspid Terstruktur</h4>
+<div class="grid2">
+<div><label>TR Vmax (m/s)</label><input id="tr_vmax" inputmode="decimal" placeholder="3.0" oninput="syncTricuspidValve()"></div>
+<div><label>TVG (mmHg, auto)</label><input id="tvg" readonly placeholder="36"></div>
+</div>
+<label>Katup Trikuspid (hasil / manual)</label><textarea id="katup_trikuspid" placeholder="TR Vmax 3.0 m/s&#10;TVG 36 mmHg"></textarea>
+
+<h4>Katup Pulmonal Terstruktur</h4>
+<div class="grid2">
+<div><label>Gradient PR (mmHg)</label><input id="pr_gradient" inputmode="decimal" placeholder="20" oninput="syncPulmonalValve()"></div>
+<div><label>Vmax PS (m/s)</label><input id="ps_vmax" inputmode="decimal" placeholder="3.5" oninput="syncPulmonalValve()"></div>
+</div>
+<label>Katup Pulmonal (hasil / manual)</label><textarea id="katup_pulmonal" placeholder="PR gradient 20 mmHg&#10;PS Vmax 3.5 m/s"></textarea>
+
+<div class="grid2">
+<div><label>Katup Summary / Kesimpulan Katup</label><textarea id="katup_summary" placeholder="Auto, bisa diedit setelah preview"></textarea></div>
+<div class="small"><b>Catatan:</b> semua input katup boleh dikosongkan. Jika kosong, tidak akan dipaksa masuk kesimpulan.</div>
+</div>
+<div class="grid4">
+<div><label>E/A</label><input id="ea" placeholder="1.8"></div>
+<div><label>DT</label><input id="dt" placeholder="0.18"></div>
+<div><label>E/e’ average</label><input id="ee" type="number" step=".1" placeholder="22"></div>
+<div><label>Ao Vmax</label><input id="ao_vmax" placeholder="1.4"></div>
+</div>
+</div>
+
+<div class="card">
+<h3>Auto Refresh</h3>
+<div class="grid2">
+<label style="display:flex;align-items:center;gap:8px;font-size:.9rem;color:#0f172a"><input id="autoRefresh" type="checkbox" checked style="width:auto"> Auto refresh interpretasi saat parameter berubah</label>
+<label style="display:flex;align-items:center;gap:8px;font-size:.9rem;color:#0f172a"><input id="lockConclusion" type="checkbox" style="width:auto"> Lock kesimpulan manual</label>
+</div>
+<div class="small">Jika Lock aktif, perubahan EF/TAPSE/LVMI/katup tidak akan menimpa kesimpulan final yang sudah diedit manual.</div>
+</div>
+
+<div class="card">
+<h3>Kesimpulan Final</h3>
+<div class="warnbox">Klik <b>Preview</b> untuk membuat kesimpulan otomatis, lalu edit manual di kotak ini sebelum generate.</div>
+<label>Kesimpulan final yang masuk ke Word</label>
+<textarea id="kesimpulan_final" style="min-height:180px" placeholder="- Fungsi sistolik global LV ...&#10;- LVH ...&#10;- MR ..."></textarea>
+</div>
+
+<div class="card">
+<h3>Preview Laporan</h3>
+<div class="small">Preview ini menampilkan data yang akan masuk ke template Word asli. Setelah sesuai, klik Generate .docx.</div>
+<div id="reportPreview" class="result">Belum ada preview. Klik <b>Isi Template Otomatis</b> atau <b>Preview</b>.</div>
+</div>
+
+<div class="card">
+<h3>Output Profesional</h3>
+<div class="grid2">
+<div><label>Nama file otomatis</label><input id="filePrefix" value="Echo_Dewasa_YARSI" placeholder="Echo_Dewasa_YARSI"></div>
+<div><label>Format nama file</label><select id="fileFormat"><option value="nama_rm_tanggal">Nama + RM + Tanggal</option><option value="rm_nama">RM + Nama</option><option value="nama_saja">Nama saja</option></select></div>
+</div>
+<div class="warnbox"><b>iPhone:</b> setelah generate, Safari bisa membuka file dulu. Tap <b>Share</b> → <b>Save to Files</b> atau <b>Open in Word</b>.</div>
+</div>
+
+<div class="card">
+<div class="rowbtn">
+<button class="btn btn2" onclick="fillSample()">Isi contoh</button>
+<button class="btn btn2" onclick="previewData()">Preview</button>
+<button class="btn btn2" onclick="refreshConclusion()">Reset pasien baru</button>
+<button class="btn" onclick="generateDocx()">Generate .docx</button>
+</div>
+<div id="status" class="result">Siap. Klik preview dulu, edit kesimpulan manual bila perlu, lalu generate.</div>
+</div>
+</div>
+<div class="footer">Echo Report Professional v35.7.6 NO-CACHE FINAL - YARSI Echo Dewasa</div>
+</div>
+
+
+<script>
+// v35.7.6 emergency: unregister old PWA service workers and clear old caches
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then(function(regs){
+    regs.forEach(function(reg){ reg.unregister(); });
+  }).catch(function(){});
+}
+if ('caches' in window) {
+  caches.keys().then(function(keys){ keys.forEach(function(k){ caches.delete(k); }); }).catch(function(){});
+}
+</script>
+
+<script src="app.js?v=3576"></script>
+</body></html>

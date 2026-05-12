@@ -1,0 +1,9 @@
+{
+  "name": "Echo Report Professional v35.7.6 NO-CACHE FINAL",
+  "short_name": "Echo v35.7.6",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f8fb",
+  "theme_color": "#0b1e33"
+}
